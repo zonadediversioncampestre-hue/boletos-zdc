@@ -73,28 +73,27 @@ h2 {
   transform: rotateY(180deg);
 }
 
-/* CORRELATIVO DEL FRENTE */
+/* CORRELATIVO DEL FRENTE (Idéntico a tu imagen de referencia) */
 .front-code {
   position: absolute;
-  left: 20.75%;
-  top: 4.31%;
-  width: 9.5583%;
-  height: 6.169%;
-  transform: rotate(-90deg);
+  left: 85.0%;     /* Ubicado justo entre la línea punteada y las estrellas */
+  top: 50.0%;      /* Centrado verticalmente en el talón */
+  width: 65%;      /* Largo del espacio vertical que ocupa */
+  height: 12%;
+  transform: translate(-50%, -50%) rotate(-90deg);
   transform-origin: center;
 }
-
 /* CORRELATIVO DEL REVERSO */
 .back-code {
   position: absolute;
-  left: 20.96%;
-  top: 4.62%;
-  width: 9.3433%;
-  height: 6.154%;
-  transform: rotate(-90deg);
+  left: 85.0%;     /* Si en el reverso el talón va a la izquierda, usa 15.0% */
+  top: 50.0%;
+  width: 65%;
+  height: 12%;
+  transform: translate(-50%, -50%) rotate(-90deg);
   transform-origin: center;
 }
-
+/* ESTILO Y TAMAÑO GRANDE DEL TEXTO */
 .ticket-code {
   width: 100%;
   height: 100%;
@@ -103,8 +102,9 @@ h2 {
   justify-content: center;
   color: #282C2F;
   font-family: "Brice", sans-serif;
-  font-weight: 400;
-  font-size: 2.1667cqw;
+  font-weight: bold;
+  font-size: 6.2cqw;     /* Tamaño grande proporcional al boleto */
+  letter-spacing: 0.03em;
   line-height: 1;
   white-space: nowrap;
 }
