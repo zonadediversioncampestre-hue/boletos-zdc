@@ -8,6 +8,13 @@
 <title>Boleto digital | Zona de Diversión Campestre</title>
 
 <style>
+@font-face {
+  font-family: "Brice Bold Condensed";
+  src: url("./Brice%20Bold%20Condensed.otf") format("opentype");
+  font-weight: bold;
+  font-style: normal;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -32,7 +39,7 @@ h2 {
 
 .scene {
   width: min(94vw, 650px);
-  aspect-ratio: 1.7 / 1;
+  aspect-ratio: 16 / 9;
   perspective: 1400px;
 }
 
@@ -68,44 +75,60 @@ h2 {
   transform: rotateY(180deg);
 }
 
-/* POSICIONES PERSONALIZABLES */
+/* CORRELATIVO DEL FRENTE */
 .front-code {
   position: absolute;
-  top: 82%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  left: 25.5317%;
+  top: 7.3926%;
+  width: 9.5583%;
+  height: 6.169%;
+  transform: rotate(-90deg);
+  transform-origin: center;
 }
 
+/* CORRELATIVO DEL REVERSO */
 .back-code {
   position: absolute;
-  top: 15%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  left: 25.6267%;
+  top: 7.6948%;
+  width: 9.3433%;
+  height: 6.154%;
+  transform: rotate(-90deg);
+  transform-origin: center;
 }
 
 .ticket-code {
-  color: #263b2b;
-  font-size: clamp(10px, 2.5vw, 17px);
-  font-weight: bold;
-  white-space: nowrap;
-}
-
-.qr-container {
-  position: absolute;
-  top: 55%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 25%;
-  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #263b2b;
+  font-family: "Brice Bold Condensed", sans-serif;
+  font-weight: bold;
+  font-size: clamp(10px, 2.5vw, 17px);
+  white-space: nowrap;
 }
 
+/* MARCO DEL QR */
+.qr-container {
+  position: absolute;
+  left: 7.9467%;
+  top: 5.683%;
+  width: 11.195%;
+  height: 19.902%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.qr-container canvas,
 .qr-container img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: fill;
 }
 
 .instruction {
@@ -161,27 +184,26 @@ h2 {
 <script>
 const params = new URLSearchParams(window.location.search);
 
-const code = params.get("codigo") || "ZDC-00000";
-const qrData = params.get("qr") || code;
-
-const storageKey = "zdc-boleto-" + code;
+const requestedCode = params.get("codigo");
+const requestedQR = params.get("qr");
 
 let data = {
-  code: code,
-  qrData: qrData
+  code: requestedCode || "ZDC-00000",
+  qrData: requestedQR || requestedCode || "ZDC-00000"
 };
 
-// Guardar los datos recibidos para poder consultarlos sin conexión
+const storageKey = "zdc-boleto-" + data.code;
+
 try {
   const saved = localStorage.getItem(storageKey);
 
-  if (!navigator.onLine && saved && !params.has("codigo")) {
+  if (!navigator.onLine && saved) {
     data = JSON.parse(saved);
-  } else {
+  } else if (requestedCode) {
     localStorage.setItem(storageKey, JSON.stringify(data));
   }
 } catch (e) {
-  console.log("No se pudo guardar el boleto.");
+  console.log("No se pudieron recuperar los datos guardados.");
 }
 
 document.getElementById("frontCode").textContent = data.code;
@@ -192,14 +214,14 @@ function createQR() {
 
   if (typeof QRCode === "undefined") {
     document.getElementById("error").textContent =
-      "No se pudo cargar el generador QR. Abre el boleto con conexión una vez.";
+      "No se pudo cargar el generador QR. Abre el boleto con conexión.";
     return;
   }
 
   new QRCode(area, {
     text: data.qrData,
-    width: 300,
-    height: 300,
+    width: 500,
+    height: 500,
     correctLevel: QRCode.CorrectLevel.M
   });
 }
@@ -209,6 +231,12 @@ createQR();
 document.getElementById("ticket").addEventListener("click", function() {
   this.classList.toggle("flipped");
 });
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
 </script>
 
 </body>
