@@ -9,15 +9,12 @@
 
 <style>
 @font-face {
-  font-family: "Brice Bold Condensed";
+  font-family: "Brice";
   src: url("./Brice%20Bold%20Condensed.otf") format("opentype");
   font-weight: bold;
-  font-style: normal;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -78,8 +75,8 @@ h2 {
 /* CORRELATIVO DEL FRENTE */
 .front-code {
   position: absolute;
-  left: 25.5317%;
-  top: 7.3926%;
+  left: 20.75%;
+  top: 4.31%;
   width: 9.5583%;
   height: 6.169%;
   transform: rotate(-90deg);
@@ -89,8 +86,8 @@ h2 {
 /* CORRELATIVO DEL REVERSO */
 .back-code {
   position: absolute;
-  left: 25.6267%;
-  top: 7.6948%;
+  left: 20.96%;
+  top: 4.78%;
   width: 9.3433%;
   height: 6.154%;
   transform: rotate(-90deg);
@@ -104,19 +101,19 @@ h2 {
   align-items: center;
   justify-content: center;
   color: #263b2b;
-  font-family: "Brice Bold Condensed", sans-serif;
+  font-family: "Brice", sans-serif;
   font-weight: bold;
   font-size: clamp(10px, 2.5vw, 17px);
   white-space: nowrap;
 }
 
-/* MARCO DEL QR */
+/* QR DEL REVERSO */
 .qr-container {
   position: absolute;
-  left: 7.9467%;
-  top: 5.683%;
-  width: 11.195%;
-  height: 19.902%;
+  left: 24.83%;
+  top: 17.76%;
+  width: 35.04%;
+  height: 62.19%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,11 +159,9 @@ h2 {
 
     <div class="side back">
       <img class="design" src="./reverso.png" alt="Reverso del boleto">
-
       <div class="back-code">
         <span class="ticket-code" id="backCode"></span>
       </div>
-
       <div class="qr-container" id="qrArea"></div>
     </div>
 
@@ -183,7 +178,6 @@ h2 {
 
 <script>
 const params = new URLSearchParams(window.location.search);
-
 const requestedCode = params.get("codigo");
 const requestedQR = params.get("qr");
 
@@ -196,14 +190,13 @@ const storageKey = "zdc-boleto-" + data.code;
 
 try {
   const saved = localStorage.getItem(storageKey);
-
   if (!navigator.onLine && saved) {
     data = JSON.parse(saved);
   } else if (requestedCode) {
     localStorage.setItem(storageKey, JSON.stringify(data));
   }
 } catch (e) {
-  console.log("No se pudieron recuperar los datos guardados.");
+  console.log("No se pudieron guardar los datos.");
 }
 
 document.getElementById("frontCode").textContent = data.code;
