@@ -5,10 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#263b2b">
-<title>Mi boleto | Zona de Diversión Campestre</title>
+<title>Boleto digital | Zona de Diversión Campestre</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -20,25 +22,18 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px 12px;
-  color: #263b2b;
 }
 
 h2 {
+  color: #263b2b;
   text-align: center;
-  font-size: 20px;
-  margin: 0 0 8px;
-}
-
-.subtitle {
-  text-align: center;
-  font-size: 13px;
-  margin-bottom: 24px;
+  font-size: 19px;
 }
 
 .scene {
-  width: min(92vw, 420px);
-  aspect-ratio: 1.65 / 1;
-  perspective: 1200px;
+  width: min(94vw, 650px);
+  aspect-ratio: 1.7 / 1;
+  perspective: 1400px;
 }
 
 .ticket {
@@ -46,7 +41,7 @@ h2 {
   height: 100%;
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 0.8s ease;
+  transition: transform .8s ease;
   cursor: pointer;
 }
 
@@ -59,81 +54,71 @@ h2 {
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border: 5px solid #263b2b;
-  border-radius: 13px;
-  background: #f4efdf;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 18px;
 }
 
-.front {
-  background: linear-gradient(145deg, #f4efdf, #e4dfca);
+.side img.design {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: fill;
 }
 
 .back {
   transform: rotateY(180deg);
-  background: linear-gradient(145deg, #f4efdf, #e4dfca);
 }
 
-.brand {
-  font-size: 12px;
-  letter-spacing: 2px;
+/* POSICIONES PERSONALIZABLES */
+.front-code {
+  position: absolute;
+  top: 82%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.back-code {
+  position: absolute;
+  top: 15%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ticket-code {
+  color: #263b2b;
+  font-size: clamp(10px, 2.5vw, 17px);
   font-weight: bold;
-  margin-bottom: 12px;
+  white-space: nowrap;
 }
 
-.event {
-  font-size: clamp(17px, 5vw, 25px);
-  font-weight: bold;
-  margin-bottom: 14px;
-}
-
-.ticket-number {
-  background: #263b2b;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 5px;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
-
-.name {
-  font-size: 15px;
-  margin-top: 14px;
-}
-
-.qr-area {
-  width: 125px;
-  height: 125px;
-  background: white;
-  padding: 5px;
-  margin: 8px auto;
+.qr-container {
+  position: absolute;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 25%;
+  aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.qr-area img {
-  max-width: 100%;
-  max-height: 100%;
+.qr-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .instruction {
-  margin-top: 18px;
-  font-size: 12px;
-  color: #53634e;
+  color: #263b2b;
+  font-size: 13px;
+  margin-top: 20px;
   text-align: center;
 }
 
-.status {
-  font-size: 12px;
-  margin-top: 12px;
-  color: #53634e;
+.error {
+  color: #a33;
+  font-size: 13px;
+  text-align: center;
 }
 </style>
 </head>
@@ -141,24 +126,25 @@ h2 {
 <body>
 
 <h2>Zona de Diversión Campestre</h2>
-<div class="subtitle">Tu invitación digital</div>
 
 <div class="scene">
   <div class="ticket" id="ticket">
 
     <div class="side front">
-      <div class="brand">ZONA DE DIVERSIÓN CAMPESTRE</div>
-      <div class="event">¡Estás invitado!</div>
-      <div>Un lugar para disfrutar y compartir</div>
-      <div class="name" id="frontName"></div>
-      <div class="ticket-number" id="frontCode"></div>
+      <img class="design" src="./frente.png" alt="Frente del boleto">
+      <div class="front-code">
+        <span class="ticket-code" id="frontCode"></span>
+      </div>
     </div>
 
     <div class="side back">
-      <div class="brand">TU BOLETO DIGITAL</div>
-      <div class="ticket-number" id="backCode"></div>
-      <div class="qr-area" id="qrArea"></div>
-      <div>Presenta este código QR al ingresar</div>
+      <img class="design" src="./reverso.png" alt="Reverso del boleto">
+
+      <div class="back-code">
+        <span class="ticket-code" id="backCode"></span>
+      </div>
+
+      <div class="qr-container" id="qrArea"></div>
     </div>
 
   </div>
@@ -168,71 +154,61 @@ h2 {
   Toca el boleto para girarlo y ver el reverso.
 </div>
 
-<div class="status" id="status"></div>
+<div class="error" id="error"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <script>
-const params = new URLSearchParams(location.search);
+const params = new URLSearchParams(window.location.search);
 
 const code = params.get("codigo") || "ZDC-00000";
-const name = params.get("nombre") || "Invitado";
 const qrData = params.get("qr") || code;
 
-const storageKey = "boleto-" + code;
+const storageKey = "zdc-boleto-" + code;
 
-const ticketData = {
-  code,
-  name,
-  qrData
+let data = {
+  code: code,
+  qrData: qrData
 };
 
-// Guardar automáticamente los datos del boleto
-try {
-  localStorage.setItem(storageKey, JSON.stringify(ticketData));
-} catch (e) {}
-
-// Recuperar los datos guardados si se abre sin conexión
-let savedData = ticketData;
-
+// Guardar los datos recibidos para poder consultarlos sin conexión
 try {
   const saved = localStorage.getItem(storageKey);
-  if (!navigator.onLine && saved) {
-    savedData = JSON.parse(saved);
+
+  if (!navigator.onLine && saved && !params.has("codigo")) {
+    data = JSON.parse(saved);
+  } else {
+    localStorage.setItem(storageKey, JSON.stringify(data));
   }
-} catch (e) {}
+} catch (e) {
+  console.log("No se pudo guardar el boleto.");
+}
 
-document.getElementById("frontName").textContent =
-  savedData.name;
+document.getElementById("frontCode").textContent = data.code;
+document.getElementById("backCode").textContent = data.code;
 
-document.getElementById("frontCode").textContent =
-  savedData.code;
+function createQR() {
+  const area = document.getElementById("qrArea");
 
-document.getElementById("backCode").textContent =
-  savedData.code;
+  if (typeof QRCode === "undefined") {
+    document.getElementById("error").textContent =
+      "No se pudo cargar el generador QR. Abre el boleto con conexión una vez.";
+    return;
+  }
 
-if (typeof QRCode !== "undefined") {
-  new QRCode(document.getElementById("qrArea"), {
-    text: savedData.qrData,
-    width: 115,
-    height: 115,
+  new QRCode(area, {
+    text: data.qrData,
+    width: 300,
+    height: 300,
     correctLevel: QRCode.CorrectLevel.M
   });
 }
 
-document.getElementById("ticket").addEventListener("click", () => {
-  document.getElementById("ticket").classList.toggle("flipped");
+createQR();
+
+document.getElementById("ticket").addEventListener("click", function() {
+  this.classList.toggle("flipped");
 });
-
-document.getElementById("status").textContent =
-  "Boleto personalizado: " + savedData.code;
-
-// Preparar el registro de la aplicación sin conexión
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  });
-}
 </script>
 
 </body>
